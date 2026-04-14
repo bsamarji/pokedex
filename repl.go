@@ -5,12 +5,21 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/bsamarji/pokedex/internal"
 )
 
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config, ...string) error
+}
+
+type config struct {
+	DefaultLocationURL string
+	Next               string
+	Previous           string
+	Cache 			*internal.Cache
 }
 
 func cleanInput(text string) []string {
@@ -30,11 +39,31 @@ func getCommands() map[string]cliCommand {
 			description: "Displays a help message",
 			callback:    commandHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "Displays a list of location areas",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays a list of previous location areas",
+			callback:    commandMapB,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Displays a list of pokemon in a named area",
+			callback:    commandExplore,
+		},
+		
 	}
 	return commands
 }
 
 func startRepl() {
+	cfg := &config{
+		DefaultLocationURL: "https://pokeapi.co/api/v2/location-area/",
+		Cache: internal.NewCache(5),
+	}
 	commands := getCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 
@@ -53,7 +82,11 @@ func startRepl() {
 
 		command, ok := commands[commandName]
 		if ok {
-			err := command.callback()
+			args := []string{}
+			if len(cleanedInput) > 1 {
+				args = cleanedInput[1:]
+			}
+			err := command.callback(cfg, args...)
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "Error executing command:", err)
 			}
