@@ -61,6 +61,16 @@ func getCommands() map[string]cliCommand {
 			description: "Attempts to catch a pokemon and add them to the pokedex",
 			callback:    commandCatch,
 		},
+		"inspect": {
+			name:        "inspect",
+			description: "Displays information for the pokemon, if the pokemon has been caught and added to the pokedex",
+			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Displays the names of all the pokemon in the pokedex",
+			callback:    commandPokedex,
+		},
 	}
 	return commands
 }
@@ -70,6 +80,7 @@ func startRepl() {
 		BaseLocationURL: "https://pokeapi.co/api/v2/location-area/",
 		BasePokemonURL:  "https://pokeapi.co/api/v2/pokemon/",
 		Cache:           internal.NewCache(5),
+		CaughtPokemon: make(map[string]internal.Pokemon, 0),
 	}
 	commands := getCommands()
 	scanner := bufio.NewScanner(os.Stdin)
