@@ -7,7 +7,7 @@ import (
 	"github.com/bsamarji/pokedex/internal"
 )
 
-func commandMapB(cfg *config, args... string) error {
+func commandMapB(cfg *config, args ...string) error {
 	var locationAreas internal.LocationAreasResponse
 	var err error
 

@@ -25,6 +25,29 @@ type LocationExploreResponse struct {
 	} `json:"pokemon_encounters"`
 }
 
+type Pokemon struct {
+    ID             int    `json:"id"`
+    Name           string `json:"name"`
+    BaseExperience int    `json:"base_experience"`
+    Height         int    `json:"height"`
+    Weight         int    `json:"weight"`
+    Stats          []struct {
+        BaseStat int `json:"base_stat"`
+        Effort   int `json:"effort"`
+        Stat     struct {
+            Name string `json:"name"`
+            URL  string `json:"url"`
+        } `json:"stat"`
+    } `json:"stats"`
+    Types []struct {
+        Slot int `json:"slot"`
+        Type struct {
+            Name string `json:"name"`
+            URL  string `json:"url"`
+        } `json:"type"`
+    } `json:"types"`
+}
+
 func GetLocationAreas(path string) (LocationAreasResponse, error) {
 	req, err := http.NewRequest("GET", path, nil)
 	if err != nil {
@@ -69,4 +92,27 @@ func ExploreLocationArea(path string) (LocationExploreResponse, error) {
 	}
 
 	return exploreResponse, nil
+}
+
+func GetPokemon(path string) (Pokemon, error) {
+	req, err := http.NewRequest("GET", path, nil)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	client := &http.Client{}
+	res, err := client.Do(req)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	defer res.Body.Close()
+
+	var pokemonResponse Pokemon
+	decoder := json.NewDecoder(res.Body)
+	err = decoder.Decode(&pokemonResponse)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	return pokemonResponse, nil
 }

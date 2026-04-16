@@ -16,10 +16,12 @@ type cliCommand struct {
 }
 
 type config struct {
-	DefaultLocationURL string
-	Next               string
-	Previous           string
-	Cache 			*internal.Cache
+	BaseLocationURL string
+	BasePokemonURL  string
+	Next            string
+	Previous        string
+	Cache           *internal.Cache
+	CaughtPokemon   map[string]internal.Pokemon
 }
 
 func cleanInput(text string) []string {
@@ -54,15 +56,20 @@ func getCommands() map[string]cliCommand {
 			description: "Displays a list of pokemon in a named area",
 			callback:    commandExplore,
 		},
-		
+		"catch": {
+			name:        "catch",
+			description: "Attempts to catch a pokemon and add them to the pokedex",
+			callback:    commandCatch,
+		},
 	}
 	return commands
 }
 
 func startRepl() {
 	cfg := &config{
-		DefaultLocationURL: "https://pokeapi.co/api/v2/location-area/",
-		Cache: internal.NewCache(5),
+		BaseLocationURL: "https://pokeapi.co/api/v2/location-area/",
+		BasePokemonURL:  "https://pokeapi.co/api/v2/pokemon/",
+		Cache:           internal.NewCache(5),
 	}
 	commands := getCommands()
 	scanner := bufio.NewScanner(os.Stdin)
@@ -78,7 +85,10 @@ func startRepl() {
 
 		input := scanner.Text()
 		cleanedInput := cleanInput(input)
-		commandName := cleanedInput[0]
+		var commandName string
+		if len(cleanedInput) > 0 {
+			commandName = cleanedInput[0]
+		}
 
 		command, ok := commands[commandName]
 		if ok {

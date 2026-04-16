@@ -7,14 +7,14 @@ import (
 	"github.com/bsamarji/pokedex/internal"
 )
 
-func commandExplore(cfg *config, args... string) error {
+func commandExplore(cfg *config, args ...string) error {
 	var exploreResponse internal.LocationExploreResponse
 	var err error
 
 	if len(args) == 0 {
 		return fmt.Errorf("you must provide a location name")
 	}
-	fullPath := cfg.DefaultLocationURL + args[0]
+	fullPath := cfg.BaseLocationURL + args[0]
 
 	exploreResponse, err = internal.ExploreLocationArea(fullPath)
 	if err == nil {
@@ -34,4 +34,3 @@ func commandExplore(cfg *config, args... string) error {
 
 	return nil
 }
-

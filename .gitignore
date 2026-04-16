@@ -1,5 +1,8 @@
 # Executable files
 pokedex
 
- # Log files
+# Log files
  *.log
+
+# VS Code
+.vscode

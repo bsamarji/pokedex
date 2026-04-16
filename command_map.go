@@ -7,7 +7,7 @@ import (
 	"github.com/bsamarji/pokedex/internal"
 )
 
-func commandMap(cfg *config, args... string) error {
+func commandMap(cfg *config, args ...string) error {
 	var locationAreas internal.LocationAreasResponse
 	var err error
 
@@ -24,7 +24,7 @@ func commandMap(cfg *config, args... string) error {
 			}
 		}
 	case cfg.Next == "":
-		locationAreas, err = internal.GetLocationAreas(cfg.DefaultLocationURL)
+		locationAreas, err = internal.GetLocationAreas(cfg.BaseLocationURL)
 	}
 	if err != nil {
 		fmt.Printf("Error fetching location areas: %v\n", err)
